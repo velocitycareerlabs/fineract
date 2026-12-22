@@ -45,4 +45,4 @@ ENV TZ="UTC"
 
 WORKDIR /app
 
-ENTRYPOINT ["java", "-jar", "/app/fineract-provider.jar"]
+ENTRYPOINT ["java", "-Dloader.path=/app/libs/", "-jar", "/app/fineract-provider.jar"]
