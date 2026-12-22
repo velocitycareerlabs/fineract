@@ -39,7 +39,6 @@ class PentahoExcelExportTest {
         final String label = "Report total";
         final LabelElementFactory labelFactory = new LabelElementFactory();
         labelFactory.setMinimumWidth(100f);
-        labelFactory.setMinimumHeight(20f);
         labelFactory.setText(label);
         final MasterReport report = new MasterReport();
         report.getReportHeader().addElement(labelFactory.createElement());
