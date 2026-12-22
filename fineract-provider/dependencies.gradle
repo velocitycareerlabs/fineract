@@ -63,17 +63,18 @@ dependencies {
             'org.apache.commons:commons-email',
             'org.apache.commons:commons-lang3',
             'commons-io:commons-io',
-            'org.apache.poi:poi:3.15',
-            'org.apache.poi:poi-ooxml:3.15',
-            'org.apache.poi:poi-ooxml-schemas:3.15',
+            'org.apache.poi:poi',
+            'org.apache.poi:poi-ooxml',
+            'org.apache.poi:poi-ooxml-schemas',
             'org.apache.tika:tika-core',
 
-            'mysql:mysql-connector-java',
+            'com.mysql:mysql-connector-j',
             'org.flywaydb:flyway-core',
 
             'com.github.librepdf:openpdf',
             'com.github.spullara.mustache.java:compiler',
             'com.jayway.jsonpath:json-path',
+            'net.minidev:json-smart',
 
             'org.dom4j:dom4j',
 
@@ -105,6 +106,7 @@ dependencies {
     }
     implementation ('org.quartz-scheduler:quartz') {
         exclude group: 'com.zaxxer', module: 'HikariCP-java7'
+        exclude group: 'com.mchange' // only Quartz's JDBC job store uses it, and Fineract's schedulers run in memory
     }
     implementation ('com.amazonaws:aws-java-sdk-s3') {
         exclude group: 'commons-logging'
