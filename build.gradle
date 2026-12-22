@@ -88,6 +88,7 @@ gradle clean bootRun'''
 
 project.ext.jerseyVersion = '1.19.4'
 ext['groovy.version'] = '3.0.6'
+ext['tomcat.version'] = '9.0.125'
 ext['swaggerFile'] = "$rootDir/fineract-provider/build/classes/java/main/static/swagger-ui/fineract.yaml".toString()
 
 allprojects  {
