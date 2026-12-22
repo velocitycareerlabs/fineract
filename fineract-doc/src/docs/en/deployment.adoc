@@ -9,7 +9,7 @@ https://docs.spring.io/spring-boot/docs/current/reference/html/appendix-executab
 java -Dloader.path=libs/ -jar fineract-provider.jar
 ----
 
-The Fineract "Docker" container image's `ENTRYPOINT` uses this, see our `Dockerfile`. You could therefore build your customized Fineract distribution container image with your own `Dockerfile` using e.g. `FROM apache/fineract:latest` and then drop some plugin JARs into `/app/libs/`.
+The Fineract "Docker" container image doesn't load plugins. To add some, build your own image from it that copies the plugin JARs in and sets `-Dloader.path` in its `ENTRYPOINT`.
 
 The WAR distribution does not directly support such plugins, but one could "explode" the WAR and drop JARs into `WEB-INF/lib`; if you know what you are doing, and feel nostalgic of the 1990s still using WARs, instead of the recommended modern Spring Boot distribution.
 

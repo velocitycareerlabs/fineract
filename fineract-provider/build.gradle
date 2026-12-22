@@ -214,7 +214,7 @@ configurations {
     driver
 }
 dependencies {
-    driver 'mysql:mysql-connector-java:8.0.23'
+    driver 'com.mysql:mysql-connector-j:8.4.0'
 }
 
 URLClassLoader loader = GroovyObject.class.classLoader

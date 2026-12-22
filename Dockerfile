@@ -17,26 +17,16 @@
 #
 FROM --platform=$BUILDPLATFORM eclipse-temurin:21-jdk AS builder
 
-RUN apt-get update -qq && apt-get install -y wget
-
 COPY . fineract
 WORKDIR /fineract
 
 RUN ./gradlew -Psecurity=auth0 --no-daemon -q -x rat -x compileTestJava -x processTestResources -x testClasses -x spotlessJavaCheck -x spotlessJava bootJar
 
-# https://issues.apache.org/jira/browse/LEGAL-462
-# https://issues.apache.org/jira/browse/FINERACT-762
-# We include an alternative JDBC driver (which is faster, but not allowed to be default in Apache distribution)
-# allowing implementations to switch the driver used by changing start-up parameters (for both tenants and each tenant DB)
-# The commented out lines in the docker-compose.yml illustrate how to do this.
-WORKDIR /fineract/libs
-RUN wget -q https://repo1.maven.org/maven2/mysql/mysql-connector-java/8.0.23/mysql-connector-java-8.0.23.jar
 # =========================================
 
 FROM gcr.io/distroless/java21-debian13 AS fineract
 
 COPY --from=builder /fineract/fineract-provider/build/libs /app
-COPY --from=builder /fineract/libs /app/libs
 
 #pentaho copy
 COPY --from=builder /fineract/fineract-provider/src/main/pentahoReports/*.properties /root/.mifosx/pentahoReports/
@@ -55,4 +45,4 @@ ENV TZ="UTC"
 
 WORKDIR /app
 
-ENTRYPOINT ["java", "-Dloader.path=/app/libs/", "-jar", "/app/fineract-provider.jar"]
+ENTRYPOINT ["java", "-jar", "/app/fineract-provider.jar"]
