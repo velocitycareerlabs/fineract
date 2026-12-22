@@ -93,6 +93,8 @@ ext['jackson-bom.version'] = '2.18.13'
 ext['json-smart.version'] = '2.5.2'
 ext['logback.version'] = '1.2.13'
 ext['snakeyaml.version'] = '2.2'
+ext['spring-framework.version'] = '5.3.39'
+ext['spring-security.version'] = '5.7.14'
 ext['tomcat.version'] = '9.0.125'
 ext['swaggerFile'] = "$rootDir/fineract-provider/build/classes/java/main/static/swagger-ui/fineract.yaml".toString()
 
