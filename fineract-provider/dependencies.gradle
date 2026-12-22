@@ -106,6 +106,7 @@ dependencies {
     }
     implementation ('org.quartz-scheduler:quartz') {
         exclude group: 'com.zaxxer', module: 'HikariCP-java7'
+        exclude group: 'com.mchange' // only Quartz's JDBC job store uses it, and Fineract's schedulers run in memory
     }
     implementation ('com.amazonaws:aws-java-sdk-s3') {
         exclude group: 'commons-logging'
