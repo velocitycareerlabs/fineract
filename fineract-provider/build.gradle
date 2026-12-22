@@ -99,6 +99,16 @@ configurations {
 }
 
 apply from: 'dependencies.gradle'
+
+// commons-lang3 3.18.0, which the application runs on, deprecates methods this code still calls, and -Werror rejects those calls
+dependencyManagement {
+    configurations(compileClasspath, testCompileClasspath) {
+        dependencies {
+            dependency 'org.apache.commons:commons-lang3:3.12.0'
+        }
+    }
+}
+
 /* TODO https://issues.apache.org/jira/browse/FINERACT-939 (dev-dependencies.gradle has been removed, as totally broken)
  // Pick up dependencies based on the environment, defaults to production
  if (project.hasProperty('env') && project.getProperty('env') == 'dev') {

@@ -74,6 +74,7 @@ dependencies {
             'com.github.librepdf:openpdf',
             'com.github.spullara.mustache.java:compiler',
             'com.jayway.jsonpath:json-path',
+            'net.minidev:json-smart',
 
             'org.dom4j:dom4j',
 
