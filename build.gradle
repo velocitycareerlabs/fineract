@@ -154,6 +154,7 @@ allprojects  {
             dependency 'jakarta.validation:jakarta.validation-api:3.0.0'
             dependency 'org.apache.activemq:activemq-broker:5.16.3'
             dependency 'org.apache.bval:org.apache.bval.bundle:2.0.5'
+            dependency 'org.apache.xmlbeans:xmlbeans:3.1.0' // POI 3.17 asks for the vulnerable 2.6.0; Pentaho classic-core 9.0 breaks on POI 4+
 
             dependency 'io.github.classgraph:classgraph:4.8.129'
             dependency 'org.awaitility:awaitility:4.1.1'
@@ -221,7 +222,7 @@ allprojects  {
                 entry 'jersey-spring'
                 entry 'jersey-multipart'
             }
-            dependencySet(group: 'org.apache.poi', version: '4.1.2') {
+            dependencySet(group: 'org.apache.poi', version: '3.17') {
                 entry 'poi'
                 entry 'poi-ooxml'
                 entry 'poi-ooxml-schemas'
