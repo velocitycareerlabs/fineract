@@ -91,6 +91,7 @@ ext['activemq.version'] = '5.16.8'
 ext['groovy.version'] = '3.0.6'
 ext['jackson-bom.version'] = '2.18.13'
 ext['json-smart.version'] = '2.5.2'
+ext['logback.version'] = '1.2.13'
 ext['snakeyaml.version'] = '2.2'
 ext['tomcat.version'] = '9.0.125'
 ext['swaggerFile'] = "$rootDir/fineract-provider/build/classes/java/main/static/swagger-ui/fineract.yaml".toString()
@@ -158,6 +159,8 @@ allprojects  {
             dependency 'org.glassfish.jaxb:jaxb-runtime:2.3.5'
             dependency 'jakarta.validation:jakarta.validation-api:3.0.0'
             dependency 'org.apache.bval:org.apache.bval.bundle:2.0.5'
+            dependency 'org.codehaus.jettison:jettison:1.5.8'
+            dependency 'com.google.protobuf:protobuf-java:3.25.9'
             dependency 'org.apache.xmlbeans:xmlbeans:3.1.0' // POI 3.17 asks for the vulnerable 2.6.0; Pentaho classic-core 9.0 breaks on POI 4+
 
             dependency 'io.github.classgraph:classgraph:4.8.129'
