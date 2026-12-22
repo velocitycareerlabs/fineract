@@ -90,6 +90,7 @@ project.ext.jerseyVersion = '1.19.4'
 ext['groovy.version'] = '3.0.6'
 ext['jackson-bom.version'] = '2.18.13'
 ext['json-smart.version'] = '2.5.2'
+ext['snakeyaml.version'] = '2.2'
 ext['tomcat.version'] = '9.0.125'
 ext['swaggerFile'] = "$rootDir/fineract-provider/build/classes/java/main/static/swagger-ui/fineract.yaml".toString()
 
