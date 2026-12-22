@@ -33,7 +33,7 @@ WORKDIR /fineract/libs
 RUN wget -q https://repo1.maven.org/maven2/mysql/mysql-connector-java/8.0.23/mysql-connector-java-8.0.23.jar
 # =========================================
 
-FROM gcr.io/distroless/java21-debian12 AS fineract
+FROM gcr.io/distroless/java21-debian13 AS fineract
 
 COPY --from=builder /fineract/fineract-provider/build/libs /app
 COPY --from=builder /fineract/libs /app/libs
