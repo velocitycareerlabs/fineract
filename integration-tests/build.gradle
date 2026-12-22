@@ -33,7 +33,7 @@ cargo {
 
     // looks like Cargo doesn't detect the WAR file automatically in the multi-module setup
     deployable {
-        file = file("$rootDir/fineract-provider/build/libs/fineract-provider.war")
+        file = file("$rootDir/fineract-provider/build/libs/fineract-provider-plain.war")
         context = 'fineract-provider'
     }
 
