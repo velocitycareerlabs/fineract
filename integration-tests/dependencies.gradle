@@ -20,7 +20,8 @@ dependencies {
     // testCompile dependencies are ONLY used in src/test, not src/main.
     // Do NOT repeat dependencies which are ALREADY in implementation or runtimeOnly!
     //
-    tomcat 'org.apache.tomcat:tomcat:9.0.50@zip'
+    cargo 'org.codehaus.cargo:cargo-core-uberjar:1.10.30', 'org.codehaus.cargo:cargo-licensed-dtds:1.10.30', 'org.codehaus.cargo:cargo-ant:1.10.30'
+    tomcat 'org.apache.tomcat:tomcat:11.0.30@zip'
     testImplementation( files("$rootDir/fineract-provider/build/classes/java/main/"),
             project(path: ':fineract-provider', configuration: 'runtimeElements'),
             project(path: ':fineract-client', configuration: 'runtimeElements'),
@@ -31,7 +32,6 @@ dependencies {
             // 'com.google.code.gson:gson',
             )
     testImplementation ('org.mock-server:mockserver-junit-jupiter') {
-        exclude group: 'com.sun.mail', module: 'mailapi'
         exclude group: 'javax.servlet', module: 'javax.servlet-api'
         exclude group: 'javax.validation'
     }
@@ -41,6 +41,7 @@ dependencies {
         exclude group: 'com.sun.xml.bind'
     }
     testRuntimeOnly(
-            'org.junit.jupiter:junit-jupiter-engine'
+            'org.junit.jupiter:junit-jupiter-engine',
+            'org.junit.platform:junit-platform-launcher'
             )
 }

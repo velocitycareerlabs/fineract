@@ -18,15 +18,18 @@
  */
 package org.apache.fineract;
 
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.ServletException;
 import java.io.IOException;
 import org.apache.fineract.infrastructure.core.boot.AbstractApplicationConfiguration;
 import org.apache.fineract.infrastructure.core.boot.EmbeddedTomcatWithSSLConfiguration;
-import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.jdbc.autoconfigure.DataSourceProperties;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
-import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.ImportResource;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 
 /**
  * Fineract main() application which launches Fineract in an embedded Tomcat HTTP (using Spring Boot).
@@ -42,11 +45,18 @@ import org.springframework.context.annotation.ImportResource;
  * @see ServerWithMariaDB4jApplication for an alternative with an embedded DB
  */
 
+@Order(Ordered.HIGHEST_PRECEDENCE)
 public class ServerApplication extends SpringBootServletInitializer {
 
-    @Import({ EmbeddedTomcatWithSSLConfiguration.class })
     @ImportResource({ "classpath*:META-INF/spring/hikariDataSource.xml" })
     private static class Configuration extends AbstractApplicationConfiguration {}
+
+    @Override
+    public void onStartup(final ServletContext servletContext) throws ServletException {
+        // In a WAR, Jersey's Spring module would start a second application context if this weren't set
+        servletContext.setInitParameter("contextConfigLocation", "");
+        super.onStartup(servletContext);
+    }
 
     @Override
     protected SpringApplicationBuilder configure(SpringApplicationBuilder builder) {
@@ -54,7 +64,8 @@ public class ServerApplication extends SpringBootServletInitializer {
     }
 
     private static SpringApplicationBuilder configureApplication(SpringApplicationBuilder builder) {
-        return builder.sources(Configuration.class);
+        // Not in configure(), because a WAR has no embedded Tomcat classes
+        return builder.sources(Configuration.class, EmbeddedTomcatWithSSLConfiguration.class);
     }
 
     public static void main(String[] args) throws IOException {

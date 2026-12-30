@@ -18,15 +18,32 @@
  */
 package org.apache.fineract.infrastructure.core.boot;
 
-import com.sun.jersey.spi.spring.container.servlet.SpringServlet;
 import org.apache.fineract.infrastructure.core.filters.ResponseCorsFilter;
 import org.apache.fineract.infrastructure.security.filter.TenantAwareBasicAuthenticationFilter;
+import org.apache.fineract.infrastructure.security.filter.TwoFactorAuthenticationFilter;
+import org.glassfish.jersey.servlet.ServletContainer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authorization.AuthenticatedAuthorizationManager;
+import org.springframework.security.authorization.AuthorityAuthorizationManager;
+import org.springframework.security.authorization.AuthorizationManagers;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 /**
  * This Configuration replaces what formerly was in web.xml.
@@ -35,6 +52,7 @@ import org.springframework.context.annotation.Profile;
  *      "http://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/#howto-convert-an-existing-application-to-spring-boot">#howto-convert-an-existing-application-to-spring-boot</a>
  */
 @Configuration
+@EnableMethodSecurity
 @Profile("basicauth")
 public class WebXmlConfiguration {
 
@@ -42,20 +60,36 @@ public class WebXmlConfiguration {
     private TenantAwareBasicAuthenticationFilter basicAuthenticationProcessingFilter;
 
     @Bean
-    public ServletRegistrationBean jersey() {
-        ServletRegistrationBean<SpringServlet> jerseyServletRegistration = new ServletRegistrationBean<SpringServlet>();
-        jerseyServletRegistration.setServlet(new SpringServlet());
-        jerseyServletRegistration.addUrlMappings("/api/v1/*");
-        jerseyServletRegistration.setName("jersey-servlet");
-        jerseyServletRegistration.setLoadOnStartup(1);
-        jerseyServletRegistration.addInitParameter("com.sun.jersey.api.json.POJOMappingFeature", "true");
-        jerseyServletRegistration.addInitParameter("com.sun.jersey.spi.container.ContainerResponseFilters",
-                ResponseCorsFilter.class.getName());
-        jerseyServletRegistration.addInitParameter("com.sun.jersey.config.feature.DisableWADL", "true");
-        // debugging for development:
-        // jerseyServletRegistration.addInitParameter("com.sun.jersey.spi.container.ContainerRequestFilters",
-        // LoggingFilter.class.getName());
-        return jerseyServletRegistration;
+    public ServletRegistrationBean<ServletContainer> jersey(final ApplicationContext context) {
+        final FineractJerseyConfig config = new FineractJerseyConfig(context);
+        config.register(ResponseCorsFilter.class);
+        return config.servlet();
+    }
+
+    /**
+     * Everything under /api/ needs HTTPS and, where two-factor authentication is on, the second factor too.
+     */
+    @Bean
+    public SecurityFilterChain filterChain(final HttpSecurity http, final AuthenticationManager authenticationManager,
+            final AuthenticationEntryPoint basicAuthenticationEntryPoint, final TwoFactorAuthenticationFilter twoFactorAuthFilter)
+            throws Exception {
+        final RequestMatcher echo = PathPatternRequestMatcher.withDefaults().matcher("/api/*/echo");
+        http.securityMatcher("/api/**").authenticationManager(authenticationManager)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(AbstractHttpConfigurer::disable)
+                .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(basicAuthenticationEntryPoint))
+                .redirectToHttps(
+                        https -> https.requestMatchers(request -> !echo.matches(request) && !"OPTIONS".equals(request.getMethod())))
+                .authorizeHttpRequests(requests -> requests.requestMatchers("/api/*/echo").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/*/authentication", "/api/*/self/authentication", "/api/*/self/registration",
+                                "/api/*/self/registration/user")
+                        .permitAll().requestMatchers(HttpMethod.OPTIONS).permitAll()
+                        .requestMatchers("/api/*/twofactor", "/api/*/twofactor/validate").fullyAuthenticated().anyRequest()
+                        .access(AuthorizationManagers.allOf(AuthenticatedAuthorizationManager.fullyAuthenticated(),
+                                AuthorityAuthorizationManager.hasAuthority("TWOFACTOR_AUTHENTICATED"))))
+                .addFilterAfter(basicAuthenticationProcessingFilter, SecurityContextHolderFilter.class)
+                .addFilterAfter(twoFactorAuthFilter, BasicAuthenticationFilter.class);
+        return http.build();
     }
 
     @Bean

@@ -18,18 +18,18 @@
  */
 package org.apache.fineract.portfolio.savings.domain;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Date;
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.OneToOne;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.organisation.monetary.domain.MonetaryCurrency;
@@ -39,6 +39,7 @@ import org.apache.fineract.portfolio.savings.DepositAccountOnHoldTransactionType
 
 @Entity
 @Table(name = "m_deposit_account_on_hold_transaction")
+@SuppressWarnings("deprecation") // OpenJPA needs @Temporal on java.util.Date fields
 public class DepositAccountOnHoldTransaction extends AbstractPersistableCustom {
 
     @ManyToOne

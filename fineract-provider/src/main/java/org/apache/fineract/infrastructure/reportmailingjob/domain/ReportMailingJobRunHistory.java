@@ -18,20 +18,21 @@
  */
 package org.apache.fineract.infrastructure.reportmailingjob.domain;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
 import java.time.ZonedDateTime;
 import java.util.Date;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 import org.apache.fineract.infrastructure.core.service.DateUtils;
 
 @Entity
 @Table(name = "m_report_mailing_job_run_history")
+@SuppressWarnings("deprecation") // OpenJPA needs @Temporal on java.util.Date fields
 public class ReportMailingJobRunHistory extends AbstractPersistableCustom {
 
     private static final long serialVersionUID = -3757370929988421076L;

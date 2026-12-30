@@ -58,7 +58,7 @@ final class DatatablesApiResourceSwagger {
         public String applicationTableName;
         @Schema(example = "extra_client_details")
         public String registeredTableName;
-        @Schema(required = false, description = "Allows to create multiple entries in the Data Table. Optional, defaults to false. If this property is not provided Data Table will allow only one entry.", example = "true")
+        @Schema(description = "Allows to create multiple entries in the Data Table. Optional, defaults to false. If this property is not provided Data Table will allow only one entry.", example = "true")
         public boolean multiRow;
         public List<ResultsetColumnHeaderData> columnHeaderData;
     }

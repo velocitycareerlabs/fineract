@@ -61,7 +61,6 @@ import org.apache.fineract.client.services.DocumentsApiFixed;
 import org.apache.fineract.client.services.EntityDataTableApi;
 import org.apache.fineract.client.services.EntityFieldConfigurationApi;
 import org.apache.fineract.client.services.ExternalServicesApi;
-import org.apache.fineract.client.services.FetchAuthenticatedUserDetailsApi;
 import org.apache.fineract.client.services.FixedDepositAccountApi;
 import org.apache.fineract.client.services.FixedDepositProductApi;
 import org.apache.fineract.client.services.FloatingRatesApi;
@@ -125,7 +124,6 @@ import org.apache.fineract.client.services.SelfShareAccountsApi;
 import org.apache.fineract.client.services.SelfSpmApi;
 import org.apache.fineract.client.services.SelfThirdPartyTransferApi;
 import org.apache.fineract.client.services.SelfUserApi;
-import org.apache.fineract.client.services.SelfUserDetailsApi;
 import org.apache.fineract.client.services.ShareAccountApi;
 import org.apache.fineract.client.services.SpmApiLookUpTableApi;
 import org.apache.fineract.client.services.SpmSurveysApi;
@@ -188,7 +186,6 @@ public final class FineractClient {
     public final EntityDataTableApi entityDatatableChecks;
     public final EntityFieldConfigurationApi entityFieldConfigurations;
     public final ExternalServicesApi externalServices;
-    public final FetchAuthenticatedUserDetailsApi userDetails;
     public final FixedDepositAccountApi fixedDepositAccounts;
     public final FixedDepositProductApi fixedDepositProducts;
     public final FloatingRatesApi floatingRates;
@@ -252,7 +249,6 @@ public final class FineractClient {
     public final SelfSpmApi selfSurveys;
     public final SelfThirdPartyTransferApi selfThirdPartyBeneficiaries;
     public final SelfUserApi selfUser;
-    public final SelfUserDetailsApi selfUserDetails;
     public final ShareAccountApi shareAccounts;
     public final SpmApiLookUpTableApi surveyLookupTables;
     public final SpmSurveysApi surveys;
@@ -297,7 +293,6 @@ public final class FineractClient {
         entityDatatableChecks = retrofit.create(EntityDataTableApi.class);
         entityFieldConfigurations = retrofit.create(EntityFieldConfigurationApi.class);
         externalServices = retrofit.create(ExternalServicesApi.class);
-        userDetails = retrofit.create(FetchAuthenticatedUserDetailsApi.class);
         fixedDepositAccounts = retrofit.create(FixedDepositAccountApi.class);
         fixedDepositProducts = retrofit.create(FixedDepositProductApi.class);
         floatingRates = retrofit.create(FloatingRatesApi.class);
@@ -361,7 +356,6 @@ public final class FineractClient {
         selfSurveys = retrofit.create(SelfSpmApi.class);
         selfThirdPartyBeneficiaries = retrofit.create(SelfThirdPartyTransferApi.class);
         selfUser = retrofit.create(SelfUserApi.class);
-        selfUserDetails = retrofit.create(SelfUserDetailsApi.class);
         shareAccounts = retrofit.create(ShareAccountApi.class);
         surveyLookupTables = retrofit.create(SpmApiLookUpTableApi.class);
         surveys = retrofit.create(SpmSurveysApi.class);

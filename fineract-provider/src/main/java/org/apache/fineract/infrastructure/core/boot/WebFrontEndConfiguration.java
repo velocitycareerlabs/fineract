@@ -21,15 +21,26 @@ package org.apache.fineract.infrastructure.core.boot;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.converter.HttpMessageConverters;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.webjars.WebJarAssetLocator;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 @EnableWebMvc
 @Configuration
 public class WebFrontEndConfiguration implements WebMvcConfigurer {
+
+    /** Keeps the error page's timestamp a number */
+    @Override
+    public void configureMessageConverters(final HttpMessageConverters.ServerBuilder converters) {
+        converters.withJsonConverter(new JacksonJsonHttpMessageConverter(
+                JsonMapper.builder().findAndAddModules().enable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)));
+    }
 
     private static final Logger LOG = LoggerFactory.getLogger(WebFrontEndConfiguration.class);
 

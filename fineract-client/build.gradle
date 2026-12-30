@@ -101,6 +101,12 @@ java {
     targetCompatibility = JavaVersion.VERSION_1_8
 }
 
+// JUnit 6 needs Java 17; this doesn't affect the published library
+compileTestJava {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
 compileJava {
     source += sourceSets.generated.java
 }
