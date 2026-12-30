@@ -29,7 +29,7 @@ configurations {
 apply from: 'dependencies.gradle'
 
 cargo {
-    containerId "tomcat9x"
+    containerId "tomcat11x"
 
     // looks like Cargo doesn't detect the WAR file automatically in the multi-module setup
     deployable {
@@ -53,14 +53,14 @@ cargo {
             property 'cargo.protocol', 'https'
             property 'cargo.servlet.port', 8443
             // Cargo starts Tomcat without catalina.sh, which opens these packages (java.time is bootJar's Add-Opens).
-            // The override lets the basicauth profile's XML security chain replace the @EnableWebSecurity one.
-            property 'cargo.jvmargs', ['-Dspring.main.allow-bean-definition-overriding=true',
-                    '--add-opens=java.base/java.io=ALL-UNNAMED',
-                    '--add-opens=java.base/java.lang=ALL-UNNAMED',
-                    '--add-opens=java.base/java.time=ALL-UNNAMED',
-                    '--add-opens=java.base/java.util=ALL-UNNAMED',
-                    '--add-opens=java.base/java.util.concurrent=ALL-UNNAMED',
-                    '--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED'].join(' ')
+            property 'cargo.jvmargs', [
+                '--add-opens=java.base/java.io=ALL-UNNAMED',
+                '--add-opens=java.base/java.lang=ALL-UNNAMED',
+                '--add-opens=java.base/java.time=ALL-UNNAMED',
+                '--add-opens=java.base/java.util=ALL-UNNAMED',
+                '--add-opens=java.base/java.util.concurrent=ALL-UNNAMED',
+                '--add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED'
+            ].join(' ')
         }
     }
 }

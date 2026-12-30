@@ -19,10 +19,10 @@
 
 package org.apache.fineract.infrastructure.report.util;
 
+import jakarta.ws.rs.core.MultivaluedMap;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-import javax.ws.rs.core.MultivaluedMap;
 
 public final class ReportsUtil {
 

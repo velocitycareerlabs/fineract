@@ -46,13 +46,15 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.bmuschko:gradle-cargo-plugin:2.8.0'
-        classpath 'org.apache.openjpa:openjpa:3.2.0' // when upgrading, also change OpenJPA version repeated in fineract-provider/build.gradle!
-        // OpenJPA 3.2.0's ASM can't read Java 21 class files; when upgrading, also change the version in dependencyManagement below
-        classpath 'org.apache.xbean:xbean-asm9-shaded:4.31'
+        classpath 'com.bmuschko:gradle-cargo-plugin:2.9.0'
+        classpath 'org.apache.openjpa:openjpa:4.2.0' // when upgrading, also change OpenJPA version repeated in fineract-provider/build.gradle!
         classpath 'com.github.radcortez:openjpa-gradle-plugin:3.1.0'
         classpath 'gradle.plugin.com.github.spotbugs.snom:spotbugs-gradle-plugin:4.7.5'
         classpath 'gradle.plugin.com.github.andygoossens:gradle-modernizer-plugin:1.3.0'
+        // The license plugin calls a constructor that Spring 7 dropped. This only affects the build's own classpath.
+        classpath('org.springframework:spring-core') {
+            version { strictly '6.2.19' }
+        }
     }
 }
 
@@ -66,9 +68,9 @@ plugins {
     id 'com.github.jk1.dependency-license-report' version '2.0' apply false
     id 'org.openapi.generator' version '4.3.1' apply false
     id 'org.zeroturnaround.gradle.jrebel' version '1.1.11' apply false
-    id 'org.springframework.boot' version '2.7.18' apply false
+    id 'org.springframework.boot' version '4.1.4' apply false
     id 'net.ltgt.errorprone' version '4.1.0' apply false
-    id 'io.swagger.core.v3.swagger-gradle-plugin' version '2.1.11' apply false
+    id 'io.swagger.core.v3.swagger-gradle-plugin' version '2.2.56' apply false
     id 'com.gorylenko.gradle-git-properties' version '2.3.2' apply false
     id 'org.asciidoctor.jvm.convert' version '3.3.2' apply false
     id 'org.asciidoctor.jvm.pdf' version '3.3.2' apply false
@@ -76,7 +78,7 @@ plugins {
     id 'org.asciidoctor.jvm.revealjs' version '3.3.2' apply false
     id 'org.asciidoctor.jvm.gems' version '3.3.2' apply false
     id 'org.asciidoctor.kindlegen.base' version '3.2.0' apply false
-//    id 'fr.brouillard.oss.gradle.jgitver' version '0.10.0-rc03'
+    //    id 'fr.brouillard.oss.gradle.jgitver' version '0.10.0-rc03'
     id "org.sonarqube" version "3.3"
     id "com.github.andygoossens.modernizer" version "1.6.1" apply false
     id 'com.github.spotbugs' version '5.0.3' apply false
@@ -86,26 +88,16 @@ description = '''\
 Run as:
 gradle clean bootRun'''
 
-project.ext.jerseyVersion = '1.19.4'
-ext['activemq.version'] = '5.16.8'
-ext['groovy.version'] = '3.0.6'
-ext['jackson-bom.version'] = '2.18.13'
-ext['json-smart.version'] = '2.5.2'
-ext['log4j2.version'] = '2.25.5'
-ext['logback.version'] = '1.2.13'
-ext['snakeyaml.version'] = '2.2'
-ext['spring-framework.version'] = '5.3.39'
-ext['spring-security.version'] = '5.7.14'
-ext['tomcat.version'] = '9.0.125'
+// Spring, Tomcat, Jersey, Jackson, ActiveMQ, Micrometer and logback take the versions of Spring Boot's BOM
 ext['swaggerFile'] = "$rootDir/fineract-provider/build/classes/java/main/static/swagger-ui/fineract.yaml".toString()
 
 allprojects  {
     group = 'org.apache.fineract'
 
-//    jgitver {
-//        strategy 'PATTERN'
-//        versionPattern '${M}.${m}.${p}-${meta.GIT_SHA1_8}'
-//    }
+    //    jgitver {
+    //        strategy 'PATTERN'
+    //        versionPattern '${M}.${m}.${p}-${meta.GIT_SHA1_8}'
+    //    }
 
     repositories {
         mavenCentral()
@@ -124,9 +116,7 @@ allprojects  {
     // https://github.com/spring-gradle-plugins/dependency-management-plugin
     dependencyManagement {
         imports {
-            mavenBom 'org.springframework:spring-framework-bom:5.3.32'
-            mavenBom 'org.springframework.boot:spring-boot-dependencies:2.7.18'
-            mavenBom 'org.junit:junit-bom:5.8.2'
+            mavenBom 'org.springframework.boot:spring-boot-dependencies:4.1.4'
         }
 
         dependencies {
@@ -134,46 +124,35 @@ allprojects  {
             // We do not use :+ to get the latest available version available on Maven Central, as that could suddenly break things.
             // We use the Renovate Bot to automatically propose Pull Requests (PRs) when upgrades for all of these versions are available.
 
-            dependency 'org.springframework.security.oauth:spring-security-oauth2:2.5.2.RELEASE'
-            dependency 'org.apache.openjpa:openjpa:3.2.0' // when upgrading, also change OpenJPA version repeated above in buildscript!
-            dependency 'org.apache.xbean:xbean-asm9-shaded:4.31' // OpenJPA's ASM, for Java 21 class files; also in buildscript above
+            dependency 'org.apache.openjpa:openjpa:4.2.0' // when upgrading, also change OpenJPA version repeated above in buildscript!
             dependency 'org.openjdk.nashorn:nashorn-core:15.7'
             dependency 'com.google.guava:guava:33.8.0-jre'
             dependency 'com.google.code.gson:gson:2.8.9'
             dependency 'com.google.truth:truth:1.1.3'
             dependency 'com.google.truth.extensions:truth-java8-extension:1.1.3'
-            dependency 'org.apache.commons:commons-email:1.5'
             dependency 'org.apache.commons:commons-lang3:3.18.0'
             dependency 'commons-io:commons-io:2.20.0'
             dependency 'com.mysql:mysql-connector-j:8.4.0'
             dependency 'com.github.librepdf:openpdf:1.3.26'
             dependency 'org.mnode.ical4j:ical4j:3.1.1'
-            dependency 'org.quartz-scheduler:quartz:2.3.2'
             dependency 'com.amazonaws:aws-java-sdk-s3:1.12.797'
-            dependency 'org.ehcache:ehcache:3.9.7'
             dependency 'com.github.spullara.mustache.java:compiler:0.9.10'
-            dependency 'com.jayway.jsonpath:json-path:2.9.0'
-            dependency 'com.nimbusds:nimbus-jose-jwt:9.37.4'
             dependency 'org.apache.tika:tika-core:3.2.3'
             dependency 'org.apache.httpcomponents:httpclient:4.5.13'
-            dependency 'io.swagger.core.v3:swagger-annotations:2.1.11'
+            dependency 'io.swagger.core.v3:swagger-annotations-jakarta:2.2.56'
             dependency 'jakarta.management.j2ee:jakarta.management.j2ee-api:1.1.4'
-            dependency 'jakarta.jms:jakarta.jms-api:2.0.3'
-            dependency 'jakarta.xml.bind:jakarta.xml.bind-api:2.3.3'
-            dependency 'org.glassfish.jaxb:jaxb-runtime:2.3.5'
-            dependency 'jakarta.validation:jakarta.validation-api:3.0.0'
-            dependency 'org.apache.bval:org.apache.bval.bundle:2.0.5'
+            dependency 'org.apache.bval:org.apache.bval.bundle:3.1.0'
             dependency 'org.codehaus.jettison:jettison:1.5.8'
-            dependency 'org.apache.xmlbeans:xmlbeans:3.1.0' // POI 3.17 asks for the vulnerable 2.6.0; Pentaho classic-core 9.0 breaks on POI 4+
+            dependency 'org.apache.commons:commons-vfs2:2.10.0'
+            dependency 'com.google.oauth-client:google-oauth-client:1.39.0'
 
-            dependency 'io.github.classgraph:classgraph:4.8.129'
+            dependency 'io.github.classgraph:classgraph:4.8.202'
             dependency 'org.awaitility:awaitility:4.1.1'
             dependency 'com.github.spotbugs:spotbugs-annotations:4.5.2'
             dependency 'javax.cache:cache-api:1.1.1'
             dependency 'org.mock-server:mockserver-junit-jupiter:5.11.2'
             dependency 'org.webjars.npm:swagger-ui-dist:3.51.1'
-            dependency 'org.webjars:webjars-locator-core:0.48'
-            dependency 'org.springframework.boot:spring-boot-starter-mail:2.7.18'
+            dependency 'org.webjars:webjars-locator-core:0.59'
 
             // fineract client dependencies
             dependency "com.squareup.retrofit2:retrofit:$retrofitVersion"
@@ -222,20 +201,10 @@ allprojects  {
                 exclude 'pull-parser:pull-parser'
             }
 
-            dependencySet(group: 'com.sun.jersey', version: jerseyVersion) {
-                entry 'jersey-core'
-                entry 'jersey-servlet'
-                entry 'jersey-server'
-                entry 'jersey-json'
-            }
-            dependencySet(group: 'com.sun.jersey.contribs', version: jerseyVersion) {
-                entry 'jersey-spring'
-                entry 'jersey-multipart'
-            }
-            dependencySet(group: 'org.apache.poi', version: '3.17') {
+            dependencySet(group: 'org.apache.poi', version: '5.5.1') {
                 entry 'poi'
                 entry 'poi-ooxml'
-                entry 'poi-ooxml-schemas'
+                entry 'poi-ooxml-lite'
             }
             dependencySet(group: 'io.rest-assured', version: '4.3.0')
             {

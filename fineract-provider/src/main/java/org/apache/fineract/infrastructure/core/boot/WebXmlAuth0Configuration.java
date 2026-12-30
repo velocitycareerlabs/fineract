@@ -18,11 +18,12 @@
  */
 package org.apache.fineract.infrastructure.core.boot;
 
-import com.sun.jersey.spi.spring.container.servlet.SpringServlet;
 import org.apache.fineract.infrastructure.security.filter.TenantAwareAuth0Filter;
-import org.springframework.boot.autoconfigure.security.SecurityProperties;
+import org.glassfish.jersey.servlet.ServletContainer;
+import org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterProperties;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -30,7 +31,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -44,20 +45,13 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Profile("auth0")
 @Configuration
 @EnableWebSecurity(debug = true)
-@EnableGlobalMethodSecurity(jsr250Enabled = true)
-@Order(SecurityProperties.BASIC_AUTH_ORDER)
+@EnableMethodSecurity(jsr250Enabled = true)
+@Order(SecurityFilterProperties.BASIC_AUTH_ORDER)
 public class WebXmlAuth0Configuration {
 
     @Bean
-    public ServletRegistrationBean jersey() {
-        ServletRegistrationBean<SpringServlet> jerseyServletRegistration = new ServletRegistrationBean<>();
-        jerseyServletRegistration.setServlet(new SpringServlet());
-        jerseyServletRegistration.addUrlMappings("/api/v1/*");
-        jerseyServletRegistration.setName("jersey-servlet");
-        jerseyServletRegistration.setLoadOnStartup(1);
-        jerseyServletRegistration.addInitParameter("com.sun.jersey.api.json.POJOMappingFeature", "true");
-        jerseyServletRegistration.addInitParameter("com.sun.jersey.config.feature.DisableWADL", "true");
-        return jerseyServletRegistration;
+    public ServletRegistrationBean<ServletContainer> jersey(final ApplicationContext context) {
+        return new FineractJerseyConfig(context).servlet();
     }
 
     @Bean
@@ -88,10 +82,11 @@ public class WebXmlAuth0Configuration {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.cors().and().sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS).and()
-                .httpBasic(AbstractHttpConfigurer::disable).csrf(AbstractHttpConfigurer::disable).authorizeRequests()
-                .antMatchers(HttpMethod.OPTIONS).permitAll().antMatchers("/api/**").authenticated().and().oauth2ResourceServer()
-                .jwt(Customizer.withDefaults());
+        http.cors(Customizer.withDefaults()).sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .httpBasic(AbstractHttpConfigurer::disable).csrf(AbstractHttpConfigurer::disable)
+                .authorizeHttpRequests(requests -> requests.requestMatchers(HttpMethod.OPTIONS).permitAll().requestMatchers("/api/**")
+                        .authenticated().anyRequest().permitAll())
+                .oauth2ResourceServer(resourceServer -> resourceServer.jwt(Customizer.withDefaults()));
 
         return http.build();
     }

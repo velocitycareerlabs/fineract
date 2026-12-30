@@ -65,12 +65,25 @@ task prepareInputYaml(dependsOn: 'generateGitProperties') {
 
 rat.dependsOn prepareInputYaml
 
+configurations {
+    swaggerScanner
+}
+dependencies {
+    swaggerScanner 'io.swagger.core.v3:swagger-jaxrs2-jakarta:2.2.56'
+    swaggerScanner 'jakarta.ws.rs:jakarta.ws.rs-api'
+    swaggerScanner 'jakarta.servlet:jakarta.servlet-api'
+    swaggerScanner 'org.apache.commons:commons-lang3'
+}
+
 resolve {
     logging.captureStandardOutput LogLevel.INFO
     outputFileName = 'fineract'
     outputFormat = 'YAML'
     prettyPrint = 'TRUE'
     classpath = sourceSets.main.runtimeClasspath
+    buildClasspath = configurations.swaggerScanner
+    resourcePackages = [
+        'org.apache.fineract'] // not Jersey's own WADL resource
     outputDir = file("${buildDir}/classes/java/main/static/swagger-ui")
     openApiFile = file("config/swagger/fineract-input.yaml")
 }
@@ -98,6 +111,13 @@ configurations {
     runtime
 }
 
+// Pentaho 9.0, the last release in a public repository, calls methods that POI 4 and 5 dropped
+def adaptPentahoToPoi = tasks.register('adaptPentahoToPoi', AdaptPentahoToPoi) {
+    inputJar = file('thirdparty/classic-core-9.0.0.0-423.jar')
+    outputJar = layout.buildDirectory.file('pentaho/classic-core-9.0.0.0-423-poi5.jar')
+}
+ext.adaptPentahoToPoi = adaptPentahoToPoi
+
 apply from: 'dependencies.gradle'
 
 // commons-lang3 3.18.0, which the application runs on, deprecates methods the main code still calls, and -Werror rejects those calls
@@ -114,6 +134,12 @@ dependencyManagement {
  if (project.hasProperty('env') && project.getProperty('env') == 'dev') {
  apply from:  'dev-dependencies.gradle'
  }  else {
+ // Pentaho 9.0, the last release in a public repository, calls methods that POI 4 and 5 dropped
+ def adaptPentahoToPoi = tasks.register('adaptPentahoToPoi', AdaptPentahoToPoi) {
+ inputJar = file('thirdparty/classic-core-9.0.0.0-423.jar')
+ outputJar = layout.buildDirectory.file('pentaho/classic-core-9.0.0.0-423-poi5.jar')
+ }
+ ext.adaptPentahoToPoi = adaptPentahoToPoi
  apply from: 'dependencies.gradle'
  }
  */
@@ -124,20 +150,6 @@ if (project.hasProperty('security') && project.getProperty('security') == 'auth0
         from './properties/auth0/'
         into 'src/main/resources/'
         include '*.properties'
-    }
-} else if (project.hasProperty('security') && project.getProperty('security') == 'oauth') {
-    if(project.hasProperty('twofactor') && project.getProperty('twofactor') == 'enabled') {
-        copy {
-            from './properties/oauth/twofactor/'
-            into 'src/main/resources/'
-            include '*.properties'
-        }
-    } else {
-        copy {
-            from './properties/oauth/'
-            into 'src/main/resources/'
-            include '*.properties'
-        }
     }
 }  else {
     if(project.hasProperty('twofactor') && project.getProperty('twofactor') == 'enabled') {
@@ -282,7 +294,7 @@ springBoot {
 bootJar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     manifest {
-        attributes 'Main-Class': 'org.springframework.boot.loader.PropertiesLauncher', 'Implementation-Title':   'Apache Fineract', 'Implementation-Version': archiveVersion
+        attributes 'Main-Class': 'org.springframework.boot.loader.launch.PropertiesLauncher', 'Implementation-Title':   'Apache Fineract', 'Implementation-Version': archiveVersion
         // Gson serializes the java.time types it has no adapter for, such as LocalTime, by reflection, which Java 17
         // and later block unless the package is open. `java -jar` applies this whatever the entrypoint.
         attributes 'Add-Opens': 'java.base/java.time'
@@ -371,7 +383,8 @@ if( project.hasProperty("fineract.release") ) {
 // Configuration for git properties gradle plugin
 // https://github.com/n0mer/gradle-git-properties
 gitProperties {
-    gitPropertiesResourceDir = file("$buildDir/classes/java/main")
+    // Its own directory: the plugin makes this a resources directory, which the compiler output must not be
+    gitPropertiesResourceDir = file("$buildDir/generated/git-properties")
     dateFormat = "yyyy-MM-dd'T'HH:mmZ"
     dateFormatTimeZone = "GMT"
     failOnNoGitDirectory = false
@@ -388,11 +401,13 @@ test {
 }
 
 // Gradle 7.x asks for explicit dependencies between tasks
+compileTestJava.dependsOn resolve
 checkstyleMain.dependsOn resolve
 checkstyleTest.dependsOn resolve
 licenseMain.dependsOn processResources, generateGitProperties
+processResources.dependsOn generateGitProperties
 spotbugsTest.dependsOn resolve
 test.dependsOn resolve
-bootJarMainClassName.dependsOn resolve
+resolveMainClassName.dependsOn resolve
 jar.dependsOn resolve
 war.dependsOn resolve

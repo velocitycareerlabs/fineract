@@ -115,7 +115,9 @@ public class ClasspathHellDuplicatesChecker {
                 || resourcePath.equals("META-INF/eclipse.inf") || resourcePath.equals("META-INF/ECLIPSE_.SF")
                 || resourcePath.equals("META-INF/ECLIPSE_.RSA") || resourcePath.equals("META-INF/BC2048KE.DSA")
                 || resourcePath.equals("META-INF/BC2048KE.SF") || resourcePath.equals("META-INF/BC1024KE.SF")
-                || resourcePath.equals("OSGI-INF/bundle.info")
+                || resourcePath.equals("OSGI-INF/bundle.info") || resourcePath.equals("OSGI-INF/MANIFEST.MF")
+                // HK2 reads every copy of its service list
+                || resourcePath.equals("META-INF/hk2-locator/default")
                 // Spring Framework knows what they are do..
                 || resourcePath.startsWith("META-INF/spring") || resourcePath.startsWith("META-INF/additional-spring")
                 || resourcePath.startsWith("META-INF/terracotta")
@@ -130,7 +132,7 @@ public class ClasspathHellDuplicatesChecker {
                 // libinstrument.dylib (?) on Mac OS X
                 || resourcePath.contains("JavaLaunchHelper")
                 // javax.annotation is a big mess... :( E.g.
-                // javax.annotation.Resource (and some others)
+                // jakarta.annotation.Resource (and some others)
                 // are present both in rt.jar AND javax.annotation-api-1.3.2.jar
                 // and similar - BUT those
                 // JARs cannot just be excluded, because they contain some

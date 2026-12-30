@@ -41,6 +41,7 @@ dependencies {
             'com.google.truth.extensions:truth-java8-extension'
             )
     testRuntimeOnly(
-            'org.junit.jupiter:junit-jupiter-engine'
+            'org.junit.jupiter:junit-jupiter-engine',
+            'org.junit.platform:junit-platform-launcher'
             )
 }
